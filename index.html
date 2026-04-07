@@ -1,0 +1,1901 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>India Pavilion Wayfinding</title>
+  <style>
+    :root {
+      --cream: #f4e9d5;
+      --cream-soft: #f6ede5;
+      --beige: #ebd9c7;
+      --green: #68bba5;
+      --brown: #8f372c;
+      --brown-deep: #7f572e;
+      --navy: #134269;
+      --red: #b3202a;
+      --blue: #84b4e1;
+      --navy-dark: #204065;
+      --yellow: #faa819;
+      --yellow-soft: #f7c695;
+      --pink: #ed1558;
+      --mint: #68bba5;
+      --mint-soft: #d1eae4;
+      --lime: #d4eda9;
+      --maroon: #8f372c;
+      --gray: #d9d9d9;
+      --text: #111111;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: "Funnel Sans", "Avenir Next", "Segoe UI", sans-serif;
+      color: var(--text);
+      background: var(--cream);
+    }
+
+    body[data-screen="welcome"],
+    body[data-screen="loader"] {
+      background: var(--cream);
+    }
+
+    body[data-screen="explore"] {
+      background: var(--green);
+    }
+
+    body[data-screen="map"] {
+      background: var(--beige);
+    }
+
+    #app-shell {
+      width: 100vw;
+      height: 100vh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+    }
+
+    #artboard {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      transform-origin: center center;
+      background: var(--cream);
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .display {
+      font-family: "Funnel Display", "Funnel Sans", "Avenir Next", sans-serif;
+      letter-spacing: -0.03em;
+    }
+
+    .screen.welcome {
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='185.7' height='185.7' viewBox='0 0 186 186'%3E%3Cg fill='none' stroke='%23fff7ef' stroke-width='4'%3E%3Cpath d='M93 27c0-18 14-33 33-33s33 15 33 33-14 33-33 33S93 45 93 27Z'/%3E%3Cpath d='M126 60c18 0 33 15 33 33s-15 33-33 33-33-15-33-33 15-33 33-33Z'/%3E%3Cpath d='M93 126c0 18-15 33-33 33s-33-15-33-33 15-33 33-33 33 15 33 33Z'/%3E%3Cpath d='M60 60C42 60 27 45 27 27S42-6 60-6s33 15 33 33S78 60 60 60Z'/%3E%3Ccircle cx='93' cy='93' r='17'/%3E%3C/g%3E%3C/svg%3E")
+          0 0 / 185.7px 185.7px repeat,
+        var(--cream);
+    }
+
+    .screen.loader {
+      background: var(--cream);
+    }
+
+    .screen.explore {
+      background: var(--green);
+    }
+
+    .screen.map {
+      background: var(--beige);
+    }
+
+    .ui-top {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 72px;
+      height: 50px;
+      pointer-events: none;
+    }
+
+    .home-button,
+    .lang-switch button,
+    .primary-button,
+    .prompt-button,
+    .know-more,
+    .strip-close,
+    .modal-close {
+      appearance: none;
+      border: 0;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    .home-button {
+      position: absolute;
+      left: 120px;
+      top: 0;
+      width: 53.51px;
+      height: 50px;
+      padding: 0;
+      background: var(--brown);
+      border-radius: 1px;
+      display: grid;
+      place-items: center;
+      pointer-events: auto;
+    }
+
+    .home-button svg {
+      width: 28px;
+      height: 28px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .lang-switch {
+      position: absolute;
+      right: 120px;
+      top: 0;
+      width: 210px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+      background: #e5b0a9;
+      border-radius: 3px;
+      overflow: hidden;
+      padding: 1px;
+      pointer-events: auto;
+    }
+
+    .lang-switch button {
+      flex: 1 1 auto;
+      height: 100%;
+      padding: 8px 16px;
+      background: transparent;
+      color: #111111;
+      font-size: 16px;
+      font-weight: 600;
+      line-height: 1;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .lang-switch button.active {
+      background: var(--brown);
+      color: #ffffff;
+      border-radius: 3px;
+    }
+
+    .welcome .lang-switch {
+      right: 120px;
+      width: 270px;
+      background: #cda174;
+      padding: 2px;
+    }
+
+    .welcome .lang-switch button {
+      font-size: 24px;
+      font-weight: 600;
+    }
+
+    .welcome-corner {
+      position: absolute;
+      pointer-events: none;
+    }
+
+    .welcome-corner.top-left {
+      left: -76px;
+      top: -76px;
+      width: 302px;
+      height: 302px;
+    }
+
+    .welcome-corner.top-left::before,
+    .welcome-corner.top-left::after,
+    .welcome-corner.top-left span {
+      content: "";
+      position: absolute;
+      width: 120px;
+      height: 120px;
+      transform: rotate(45deg);
+      background: #c32026;
+    }
+
+    .welcome-corner.top-left::before {
+      left: 16px;
+      top: 16px;
+    }
+
+    .welcome-corner.top-left::after {
+      left: 102px;
+      top: 102px;
+    }
+
+    .welcome-corner.top-left span {
+      left: 102px;
+      top: 16px;
+      background: transparent;
+      border: 3px solid #fff7ef;
+    }
+
+    .welcome-corner.top-left span::before {
+      content: "";
+      position: absolute;
+      inset: 28px;
+      border-radius: 999px;
+      border: 4px solid #fff7ef;
+      transform: rotate(-45deg);
+    }
+
+    .welcome-corner.bottom-right {
+      right: -145px;
+      bottom: -32px;
+      width: 360px;
+      height: 360px;
+    }
+
+    .welcome-corner.bottom-right::before,
+    .welcome-corner.bottom-right::after,
+    .welcome-corner.bottom-right span {
+      content: "";
+      position: absolute;
+      border-radius: 28px;
+      background: var(--yellow);
+    }
+
+    .welcome-corner.bottom-right::before {
+      width: 92px;
+      height: 92px;
+      left: 180px;
+      top: 40px;
+      transform: rotate(45deg);
+    }
+
+    .welcome-corner.bottom-right::after {
+      width: 92px;
+      height: 92px;
+      left: 110px;
+      top: 110px;
+      transform: rotate(45deg);
+    }
+
+    .welcome-corner.bottom-right span {
+      width: 92px;
+      height: 92px;
+      left: 180px;
+      top: 180px;
+      transform: rotate(45deg);
+    }
+
+    .welcome-corner.bottom-right .ring-a,
+    .welcome-corner.bottom-right .ring-b {
+      position: absolute;
+      border: 8px solid #c32026;
+      border-radius: 999px;
+      background: transparent;
+    }
+
+    .welcome-corner.bottom-right .ring-a {
+      width: 132px;
+      height: 132px;
+      left: 112px;
+      top: 112px;
+    }
+
+    .welcome-corner.bottom-right .ring-b {
+      width: 92px;
+      height: 92px;
+      left: 210px;
+      top: 82px;
+    }
+
+    .welcome-center {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 246px;
+      text-align: center;
+    }
+
+    .welcome-line {
+      margin: 0;
+    }
+
+    .welcome-line.welcome {
+      color: #b3202a;
+      font-size: 104px;
+      line-height: 112px;
+      font-weight: 500;
+    }
+
+    .welcome-line.to {
+      margin-top: 48px;
+      color: #b3202a;
+      font-size: 80px;
+      line-height: 88px;
+      font-weight: 600;
+    }
+
+    .welcome-line.pavilion {
+      margin-top: 48px;
+      color: var(--navy);
+      font-size: 112px;
+      line-height: 120px;
+      font-weight: 800;
+    }
+
+    .primary-button {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      height: 88px;
+      padding: 24px 40px;
+      border-radius: 2px;
+      color: #ffffff;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .welcome .primary-button {
+      top: 844px;
+      min-width: 260px;
+      background: var(--brown-deep);
+    }
+
+    .explore .primary-button {
+      top: 844px;
+      min-width: 308px;
+      background: var(--brown);
+    }
+
+    .loader-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      mix-blend-mode: screen;
+      filter: saturate(1.2) contrast(1.18) brightness(1.08);
+      opacity: 1;
+    }
+
+    .loader-copy {
+      display: none;
+    }
+
+    .explore-copy {
+      position: absolute;
+      left: 226px;
+      right: 226px;
+      top: 243px;
+      color: #000000;
+      text-align: center;
+    }
+
+    .explore-copy h1 {
+      margin: 0;
+      font-size: 104px;
+      line-height: 104px;
+      font-weight: 600;
+    }
+
+    .explore-copy p {
+      margin: 72px auto 0;
+      width: 1467px;
+      max-width: 1467px;
+      font-size: 32px;
+      line-height: 40px;
+      font-weight: 300;
+    }
+
+    .explore-copy p + p {
+      margin-top: 36px;
+    }
+
+    .map-svg,
+    .route-layer,
+    .map-callout,
+    .legend-grid,
+    .prompt-button,
+    .info-strip {
+      transition: opacity 0.24s ease;
+    }
+
+    .screen.map.modal-open .map-svg,
+    .screen.map.modal-open .route-layer,
+    .screen.map.modal-open .map-callout,
+    .screen.map.modal-open .legend-grid,
+    .screen.map.modal-open .info-strip {
+      opacity: 0.2;
+    }
+
+    .map-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+
+    .map-floor {
+      fill: var(--cream-soft);
+    }
+
+    .map-fixture {
+      fill: #d2c7bb;
+    }
+
+    .map-zone {
+      cursor: pointer;
+      transition: fill 0.18s ease, opacity 0.18s ease;
+    }
+
+    .map-zone:hover {
+      opacity: 0.92;
+    }
+
+    .map-label {
+      font-family: "Funnel Sans", "Avenir Next", sans-serif;
+      font-size: 13.697px;
+      font-weight: 600;
+      fill: #111111;
+      pointer-events: none;
+    }
+
+    .map-callout {
+      position: absolute;
+      left: 888px;
+      top: 619px;
+      width: 130px;
+      height: 92px;
+      pointer-events: none;
+    }
+
+    .map-callout .pin {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 27.04px;
+      height: 36.69px;
+    }
+
+    .map-callout .dot {
+      position: absolute;
+      left: 10px;
+      top: 27px;
+      width: 20.24px;
+      height: 20.24px;
+      border-radius: 50%;
+      background: #ff2a2a;
+      border: 6px solid #ffffff;
+    }
+
+    .map-callout .copy {
+      position: absolute;
+      left: 66px;
+      top: 18px;
+      width: 62px;
+      font-size: 14px;
+      line-height: 18px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .legend-grid {
+      position: absolute;
+      left: 1068px;
+      top: 168px;
+      width: 664px;
+      display: grid;
+      grid-template-columns: repeat(3, 184px);
+      gap: 40px 56px;
+    }
+
+    .legend-item {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 10px;
+      min-height: 107px;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .legend-item.tall {
+      min-height: 132px;
+    }
+
+    .legend-item::before {
+      content: "";
+      position: absolute;
+      left: 20px;
+      top: -18px;
+      width: 144px;
+      height: 144px;
+      background: transparent;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      z-index: 0;
+    }
+
+    .legend-item.selected::before {
+      background: var(--legend-highlight);
+      opacity: 1;
+    }
+
+    .legend-item > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .legend-icon-wrap {
+      width: 72px;
+      height: 72px;
+      display: grid;
+      place-items: center;
+    }
+
+    .legend-icon,
+    .strip-icon img,
+    .modal-icon img {
+      width: 72px;
+      height: 72px;
+      display: block;
+      object-fit: contain;
+    }
+
+    .legend-help-svg {
+      width: 72px;
+      height: 72px;
+      display: block;
+    }
+
+    .legend-label {
+      width: 184px;
+      font-size: 20px;
+      line-height: 25px;
+      font-weight: 700;
+      color: #111111;
+    }
+
+    .legend-item.selected .legend-label {
+      color: var(--legend-label);
+    }
+
+    .prompt-button {
+      position: absolute;
+      left: 50%;
+      top: 844px;
+      transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      min-height: 88px;
+      padding: 24px;
+      background: var(--brown);
+      color: #ffffff;
+      border-radius: 2px;
+      font-size: 32px;
+      line-height: 1;
+      font-weight: 400;
+      white-space: nowrap;
+    }
+
+    .prompt-button svg {
+      width: 29.57px;
+      height: 36px;
+      fill: none;
+      stroke: #ffffff;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .prompt-button.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .route-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .footstep {
+      position: absolute;
+      width: 16px;
+      height: 24px;
+      transform-origin: center center;
+      opacity: 0;
+      animation: footstep-in 0.18s ease forwards;
+    }
+
+    .footstep .sole {
+      position: absolute;
+      left: 2px;
+      top: 6px;
+      width: 12px;
+      height: 15px;
+      border-radius: 62% 52% 58% 54%;
+      background: var(--step-color);
+      transform: rotate(9deg);
+    }
+
+    .footstep .toe {
+      position: absolute;
+      left: 8px;
+      top: 0;
+      width: 7px;
+      height: 8px;
+      border-radius: 50% 50% 58% 58%;
+      background: var(--step-color);
+    }
+
+    .footstep.alt .sole {
+      left: 1px;
+      transform: rotate(-9deg);
+    }
+
+    .footstep.alt .toe {
+      left: 0;
+    }
+
+    @keyframes footstep-in {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.88);
+      }
+
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    .info-strip {
+      position: absolute;
+      left: 272px;
+      top: 816px;
+      width: 1404px;
+      min-height: 192px;
+      padding: 20px 48px 32px 24px;
+      display: none;
+      align-items: flex-end;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      background: rgba(179, 32, 42, 0.1);
+    }
+
+    .info-strip.visible {
+      display: flex;
+    }
+
+    .strip-main {
+      display: flex;
+      align-items: flex-start;
+      gap: 32px;
+      flex: 1 1 auto;
+    }
+
+    .strip-icon {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 auto;
+    }
+
+    .strip-copy {
+      width: 1018px;
+    }
+
+    .strip-copy h3 {
+      margin: 0 0 8px;
+      font-family: "Funnel Display", "Funnel Sans", sans-serif;
+      font-size: 40px;
+      line-height: 48px;
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .strip-copy h3.compact {
+      font-size: 34px;
+      line-height: 42px;
+    }
+
+    .strip-copy p {
+      margin: 0;
+      font-size: 20px;
+      line-height: 28px;
+      font-weight: 400;
+      color: #111111;
+    }
+
+    .know-more {
+      width: 161px;
+      height: 46px;
+      padding: 0;
+      color: #ffffff;
+      font-size: 25px;
+      line-height: 1;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .strip-close {
+      position: absolute;
+      right: 17px;
+      top: 19px;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      background: var(--cream-soft);
+      color: rgba(17, 17, 17, 0.7);
+      font-size: 22px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-overlay {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: rgba(245, 236, 212, 0.82);
+    }
+
+    .modal-overlay.visible {
+      display: block;
+    }
+
+    .zone-modal {
+      position: absolute;
+      left: 407px;
+      top: 293px;
+      width: 1106px;
+      height: 493px;
+    }
+
+    .modal-header {
+      height: 120px;
+      display: flex;
+      align-items: center;
+      gap: 41px;
+      padding: 24px 25px;
+      background: #f5ecd4;
+    }
+
+    .modal-icon {
+      width: 72px;
+      height: 72px;
+      flex: 0 0 auto;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: "Funnel Display", "Funnel Sans", sans-serif;
+      font-size: 48px;
+      line-height: 60px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .modal-title.compact {
+      font-size: 40px;
+      line-height: 52px;
+    }
+
+    .modal-close {
+      position: absolute;
+      right: 25px;
+      top: 41px;
+      width: 37.325px;
+      height: 37.325px;
+      padding: 0;
+      background: #ffffff;
+      color: #111111;
+      font-size: 34px;
+      line-height: 1;
+      display: grid;
+      place-items: center;
+    }
+
+    .modal-body {
+      display: grid;
+      grid-template-columns: 560px 546px;
+      width: 1106px;
+      height: 373px;
+    }
+
+    .modal-hero {
+      position: relative;
+      overflow: hidden;
+      background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0)),
+        var(--hero-color);
+    }
+
+    .modal-hero svg,
+    .modal-hero img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .modal-hero .hero-art {
+      object-fit: none;
+      width: 1106px;
+      height: 493px;
+      transform: translateY(-120px);
+    }
+
+    .modal-hero .hero-icon-badge {
+      position: absolute;
+      left: 26px;
+      top: 24px;
+      width: 84px;
+      height: 84px;
+      display: grid;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(3px);
+    }
+
+    .hero-icon-badge img,
+    .hero-icon-badge .legend-help-svg {
+      width: 56px;
+      height: 56px;
+    }
+
+    .modal-text {
+      padding: 22px 24px;
+      overflow: hidden;
+    }
+
+    .modal-text p {
+      margin: 0 0 18px;
+      font-size: 16px;
+      line-height: 22px;
+      font-weight: 300;
+    }
+
+    .modal-text p:last-child {
+      margin-bottom: 0;
+    }
+  </style>
+</head>
+<body data-screen="welcome">
+  <div id="app-shell">
+    <div id="artboard">
+      <section class="screen welcome active" data-screen="welcome">
+        <div class="ui-top">
+          <div class="lang-switch" data-lang-switch="welcome"></div>
+        </div>
+        <div class="welcome-corner top-left"><span></span></div>
+        <div class="welcome-corner bottom-right"><span></span><div class="ring-a"></div><div class="ring-b"></div></div>
+        <div class="welcome-center">
+          <h1 class="welcome-line welcome display" id="welcomeLine1"></h1>
+          <h2 class="welcome-line to display" id="welcomeLine2"></h2>
+          <h2 class="welcome-line pavilion display" id="welcomeLine3"></h2>
+        </div>
+        <button class="primary-button" id="tapToBegin"></button>
+      </section>
+
+      <section class="screen loader" data-screen="loader">
+        <video class="loader-video" id="loaderVideo" muted playsinline preload="auto">
+          <source src="/Users/subro/Desktop/Bogota Book Fair/Animation Video.mp4" type="video/mp4">
+        </video>
+        <div class="loader-copy">
+          <h2 id="loaderTitle"></h2>
+          <p id="loaderBody"></p>
+        </div>
+      </section>
+
+      <section class="screen explore" data-screen="explore">
+        <div class="ui-top">
+          <button class="home-button" data-home-button aria-label="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10.5 12 4l8 6.5"></path>
+              <path d="M6.5 9.8v9h11v-9"></path>
+              <path d="M10.2 18.8v-5.2h3.6v5.2"></path>
+            </svg>
+          </button>
+          <div class="lang-switch" data-lang-switch="explore"></div>
+        </div>
+        <div class="explore-copy">
+          <h1 class="display" id="exploreHeading"></h1>
+          <p id="exploreParagraph1"></p>
+          <p id="exploreParagraph2"></p>
+        </div>
+        <button class="primary-button" id="openMap"></button>
+      </section>
+
+      <section class="screen map" data-screen="map" id="mapScreen">
+        <div class="ui-top">
+          <button class="home-button" data-home-button aria-label="Home">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 10.5 12 4l8 6.5"></path>
+              <path d="M6.5 9.8v9h11v-9"></path>
+              <path d="M10.2 18.8v-5.2h3.6v5.2"></path>
+            </svg>
+          </button>
+          <div class="lang-switch" data-lang-switch="map"></div>
+        </div>
+
+        <svg class="map-svg" id="mapSvg" viewBox="0 0 1920 1080" aria-label="Navigation map"></svg>
+        <div class="route-layer" id="routeLayer"></div>
+        <div class="map-callout" id="mapCallout">
+          <svg class="pin" viewBox="0 0 40 49" aria-hidden="true">
+            <path d="M20 3c8.07 0 14.61 6.54 14.61 14.61 0 6.98-6.17 16.44-11.02 22.83a4.45 4.45 0 0 1-7.17 0C11.57 34.05 5.4 24.59 5.4 17.6 5.4 9.54 11.94 3 20 3Z" fill="#000000"/>
+            <circle cx="20" cy="17.6" r="7.1" fill="#ffffff"></circle>
+          </svg>
+          <div class="dot"></div>
+          <div class="copy" id="youAreHere"></div>
+        </div>
+
+        <div class="legend-grid" id="legendGrid"></div>
+
+        <button class="prompt-button" id="interactionPrompt" type="button">
+          <svg viewBox="0 0 24 28" aria-hidden="true">
+            <path d="M8.4 12.9V7.5a1.9 1.9 0 0 1 3.8 0v4.3"></path>
+            <path d="M12.2 11.8V9.6a1.6 1.6 0 1 1 3.2 0v4.8"></path>
+            <path d="M15.4 12.4a1.5 1.5 0 1 1 3 0v4.7c0 3-2.3 5.3-5.3 5.3H10a5 5 0 0 1-3.6-1.5l-3.5-3.5a1.7 1.7 0 0 1 2.4-2.4l3.1 2.5V8a1.8 1.8 0 0 1 3.8 0"></path>
+          </svg>
+          <span id="promptLabel"></span>
+        </button>
+
+        <div class="info-strip" id="infoStrip"></div>
+        <div class="modal-overlay" id="modalOverlay"></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const LANGS = ["en", "es"];
+    const ICON_ROOT = "/Users/subro/Desktop/Bogota Book Fair/ALL ZONES";
+    const MODAL_HERO_SOURCE = "/Users/subro/Desktop/Bogota Book Fair/New Svg/Frame 187.svg";
+
+    const COPY = {
+      en: {
+        ui: {
+          english: "English",
+          spanish: "El español",
+          welcome: "Welcome",
+          to: "To",
+          indiaPavilion: "India Pavilion",
+          tapToBegin: "Tap to Begin",
+          loadingTitle: "",
+          loadingBody: "",
+          exploreHeading: "Explore India",
+          exploreParagraph1: "India arrives at the Bogotá International Book Fair with multilingual storytelling, design, performance, children's publishing, and literary exchange that invite visitors to read, discover, and connect across cultures.",
+          exploreParagraph2: "Step into Explore India, a vibrant cultural experience where stories are told not just through books, but through voices, visuals, and traditions. With its rich diversity of languages, scripts, and narratives, India offers a unique literary landscape ranging from ancient epics and poetry to contemporary fiction, graphic novels, and experimental design.",
+          navigationMap: "Navigation Map",
+          tapPrompt: "Tap on the map to Interact",
+          knowMore: "Know More",
+          youAreHere: "YOU ARE\nHERE!"
+        }
+      },
+      es: {
+        ui: {
+          english: "English",
+          spanish: "El español",
+          welcome: "Bienvenidos",
+          to: "a",
+          indiaPavilion: "Pabellón de la India",
+          tapToBegin: "Toca para Empezar",
+          loadingTitle: "",
+          loadingBody: "",
+          exploreHeading: "Explora India",
+          exploreParagraph1: "La India llega a la Feria Internacional del Libro de Bogotá con narrativas multilingües, diseño, performance, edición infantil e intercambio literario que invitan a leer, descubrir y conectar entre culturas.",
+          exploreParagraph2: "Entra en Explora India, una experiencia cultural vibrante donde las historias no viven solo en los libros, sino también en las voces, las imágenes y las tradiciones. Con su diversidad de lenguas, escrituras y relatos, la India ofrece un paisaje literario único que va desde las epopeyas antiguas y la poesía hasta la ficción contemporánea, la novela gráfica y el diseño experimental.",
+          navigationMap: "Mapa de Navegación",
+          tapPrompt: "Toca el mapa para interactuar",
+          knowMore: "Saber Más",
+          youAreHere: "USTED\nESTÁ AQUÍ"
+        }
+      }
+    };
+
+    function helpIconMarkup(className = "legend-help-svg") {
+      return `
+        <svg class="${className}" viewBox="0 0 72 72" aria-hidden="true">
+          <rect width="72" height="72" fill="#68BBA5"></rect>
+          <g fill="#F6EDE5">
+            <circle cx="36" cy="36" r="6"></circle>
+            <path d="M36 10c4.5 0 6.5 7 6.5 13s-2 13-6.5 13-6.5-7-6.5-13 2-13 6.5-13Z"></path>
+            <path d="M36 36c4.5 0 6.5 7 6.5 13s-2 13-6.5 13-6.5-7-6.5-13 2-13 6.5-13Z" transform="rotate(180 36 36)"></path>
+            <path d="M10 36c0-4.5 7-6.5 13-6.5s13 2 13 6.5-7 6.5-13 6.5-13-2-13-6.5Z"></path>
+            <path d="M36 36c0-4.5 7-6.5 13-6.5s13 2 13 6.5-7 6.5-13 6.5-13-2-13-6.5Z" transform="rotate(180 36 36)"></path>
+            <path d="M20 20c3.2-3.2 10.3-.8 14.6 3.5 4.3 4.3 6.7 11.4 3.5 14.6-3.2 3.2-10.3.8-14.6-3.5C19.2 30.3 16.8 23.2 20 20Z"></path>
+            <path d="M51.9 20c3.2 3.2.8 10.3-3.5 14.6-4.3 4.3-11.4 6.7-14.6 3.5-3.2-3.2-.8-10.3 3.5-14.6C41.6 19.2 48.7 16.8 51.9 20Z"></path>
+            <path d="M20 51.9c-3.2-3.2-.8-10.3 3.5-14.6 4.3-4.3 11.4-6.7 14.6-3.5 3.2 3.2.8 10.3-3.5 14.6C30.3 52.7 23.2 55.1 20 51.9Z"></path>
+            <path d="M51.9 51.9c-3.2 3.2-10.3.8-14.6-3.5-4.3-4.3-6.7-11.4-3.5-14.6 3.2-3.2 10.3-.8 14.6 3.5 4.3 4.3 6.7 11.4 3.5 14.6Z"></path>
+          </g>
+        </svg>
+      `;
+    }
+
+    const ZONES = [
+      {
+        id: "entryLobby",
+        labels: { en: "Entry Lobby", es: "Lobby de Entrada" },
+        legendLines: { en: 1, es: 2 },
+        mapLabel: { en: "Entry Lobby", es: "Lobby de Entrada" },
+        mapLabelEn: "Entry Lobby",
+        intro: {
+          en: "Begin your pavilion journey here and get oriented before moving deeper into the exhibition.",
+          es: "Comienza aquí tu recorrido por el pabellón y ubícate antes de avanzar hacia las demás zonas."
+        },
+        body: {
+          en: [
+            "The entry lobby is the first welcome point inside the India Pavilion. It sets the mood of the exhibition and helps visitors understand how the pavilion unfolds.",
+            "From here, the map, the route footprints, and the zone legends make it easy to choose your next destination with clarity."
+          ],
+          es: [
+            "El lobby de entrada es el primer punto de bienvenida dentro del Pabellón de la India. Marca el tono de la exposición y ayuda a entender cómo se despliega el recorrido.",
+            "Desde aquí, el mapa, las huellas y las leyendas permiten elegir el siguiente destino con claridad."
+          ]
+        },
+        icon: `${ICON_ROOT}/Entry Lobby.svg`,
+        legendType: "image",
+        accent: "#B3202A",
+        selectedFill: "#B3202A",
+        selectedText: "#FFFFFF",
+        routeColor: "#B3202A",
+        modalTone: "#B3202A",
+        modalText: "#F5ECD4",
+        heroTone: "#8F372C",
+        route: [[901.55, 633.2], [890, 641], [872, 648]],
+        shapes: [
+          { type: "path", d: "M802.641 715.555L802.641 663.397L925.802 629.223V652.975L925.801 715.555H802.641Z" }
+        ]
+      },
+      {
+        id: "exhibition",
+        labels: { en: "Exhibition", es: "Exhibición" },
+        legendLines: { en: 1, es: 1 },
+        mapLabel: { en: "Exhibition", es: "Exhibición" },
+        intro: {
+          en: "Explore curated displays, installation moments, and visual storytelling in this zone.",
+          es: "Explora exhibiciones curadas, instalaciones y momentos de narrativa visual en esta zona."
+        },
+        body: {
+          en: [
+            "The exhibition zone expands the pavilion beyond reading. It gathers design elements, visual narratives, and interpretive displays that frame India's presence at the fair.",
+            "It is a space for pausing, observing, and understanding the pavilion through immersive presentation."
+          ],
+          es: [
+            "La zona de exhibición amplía el pabellón más allá de la lectura. Reúne diseño, narrativas visuales y montajes interpretativos que presentan la presencia de la India en la feria.",
+            "Es un espacio para detenerse, observar y comprender el pabellón a través de una presentación inmersiva."
+          ]
+        },
+        icon: `${ICON_ROOT}/EXIBITION.svg`,
+        legendType: "image",
+        accent: "#84B4E1",
+        selectedFill: "#84B4E1",
+        selectedText: "#111111",
+        routeColor: "#84B4E1",
+        modalTone: "#84B4E1",
+        modalText: "#111111",
+        heroTone: "#204065",
+        route: [[901.55, 633.2], [875, 621], [846, 607], [815, 585], [783, 560], [751, 536]],
+        shapes: [
+          { type: "path", d: "M721.627 715.554H790.29L790.29 654.135L869.16 631.117V611.248V579.853V501.867H692.157L692.156 685.212L721.627 715.554Z" }
+        ]
+      },
+      {
+        id: "officeZone",
+        labels: { en: "Office Zone", es: "Zona de Oficina" },
+        legendLines: { en: 1, es: 2 },
+        mapLabel: { en: "Office Zone", es: "Zona de Oficina" },
+        intro: {
+          en: "This zone supports coordination, staff operations, and pavilion logistics during the fair.",
+          es: "Esta zona respalda la coordinación, las operaciones del equipo y la logística del pabellón durante la feria."
+        },
+        body: {
+          en: [
+            "The office zone supports the behind-the-scenes work that keeps the pavilion running smoothly throughout the fair.",
+            "Coordination, scheduling, and staff support happen here so the visitor-facing zones remain welcoming and well organized."
+          ],
+          es: [
+            "La zona de oficina sostiene el trabajo interno que mantiene el pabellón funcionando de manera fluida durante la feria.",
+            "Aquí se desarrollan la coordinación, la programación y el apoyo operativo para que las zonas públicas se mantengan acogedoras y ordenadas."
+          ]
+        },
+        icon: `${ICON_ROOT}/Office Zone.svg`,
+        legendType: "image",
+        accent: "#204065",
+        selectedFill: "#204065",
+        selectedText: "#FFFFFF",
+        routeColor: "#204065",
+        modalTone: "#204065",
+        modalText: "#F5ECD4",
+        heroTone: "#84B4E1",
+        route: [[901.55, 633.2], [904, 592], [905, 534], [905, 468], [905, 398], [905, 326], [905, 256]],
+        shapes: [
+          { type: "path", d: "M925.801 106.576L925.801 616.494L882.82 628.429L882.82 106.576L925.801 106.576Z" }
+        ]
+      },
+      {
+        id: "publisherZone",
+        labels: { en: "Publisher Zone", es: "Zona Editorial" },
+        legendLines: { en: 1, es: 2 },
+        mapLabel: { en: "Publisher Zone", es: "Zona Editorial" },
+        intro: {
+          en: "Discover publishers, imprints, and editorial voices shaping India's literary landscape.",
+          es: "Descubre editoriales, sellos y voces que dan forma al panorama literario de la India."
+        },
+        body: {
+          en: [
+            "The publisher zone highlights the breadth of India's publishing ecosystem, from major houses to independent imprints and emerging editorial voices.",
+            "It is where visitors can understand how books move from ideas into public literary culture."
+          ],
+          es: [
+            "La zona editorial destaca la amplitud del ecosistema editorial de la India, desde grandes casas hasta sellos independientes y voces emergentes.",
+            "Es el lugar donde los visitantes pueden entender cómo los libros pasan de las ideas a la cultura literaria pública."
+          ]
+        },
+        icon: `${ICON_ROOT}/Publisher Zone.svg`,
+        legendType: "image",
+        accent: "#FAA819",
+        selectedFill: "#FAA819",
+        selectedText: "#111111",
+        routeColor: "#FAA819",
+        modalTone: "#FAA819",
+        modalText: "#111111",
+        heroTone: "#8F372C",
+        route: [[901.55, 633.2], [870, 616], [836, 598], [801, 581], [768, 558], [736, 526], [705, 492], [678, 452]],
+        shapes: [
+          { type: "path", d: "M483.93 436.748V313.457H649.041V445.866C647.234 447.023 643.071 453.041 634.394 455.396C620.192 459.251 610.818 456.743 597.188 452.083C582.114 446.928 573.114 441.156 562.776 435.074C555.762 430.947 540.248 421.208 534.294 419.101C522.014 414.754 511.303 415.778 504.676 418.147C496.558 421.049 489.931 426.577 483.93 436.748Z" }
+        ]
+      },
+      {
+        id: "kidsZone",
+        labels: { en: "Kids Zone", es: "Zona Infantil" },
+        legendLines: { en: 1, es: 2 },
+        mapLabel: { en: "Kids Zone", es: "Zona Infantil" },
+        intro: {
+          en: "A playful zone for younger readers, families, and story-led discovery.",
+          es: "Una zona lúdica para lectores jóvenes, familias y experiencias guiadas por las historias."
+        },
+        body: {
+          en: [
+            "The kids zone is designed for curiosity, movement, and delight. It introduces younger visitors to illustrated storytelling, learning through play, and family-friendly reading culture.",
+            "It creates a softer rhythm inside the pavilion and invites intergenerational discovery."
+          ],
+          es: [
+            "La zona infantil está pensada para la curiosidad, el movimiento y la alegría. Presenta relatos ilustrados, aprendizaje a través del juego y cultura lectora para toda la familia.",
+            "Aporta un ritmo más amable dentro del pabellón e invita al descubrimiento entre generaciones."
+          ]
+        },
+        icon: `${ICON_ROOT}/Kids Zone.svg`,
+        legendType: "image",
+        accent: "#008242",
+        selectedFill: "#D4EDA9",
+        selectedText: "#111111",
+        routeColor: "#008242",
+        modalTone: "#008242",
+        modalText: "#F5ECD4",
+        heroTone: "#68BBA5",
+        route: [[901.55, 633.2], [870, 615], [834, 597], [798, 582], [761, 560], [723, 526], [680, 504], [612, 487]],
+        shapes: [
+          { type: "path", d: "M544.315 507.195H649.041V466.632C611.975 472.199 599.665 466.498 589.668 463.77C581.67 461.588 561.871 450.859 552.971 445.767L533.343 433.765C525.675 429.434 516.431 428.196 506.231 431.596C499.529 433.829 490.124 440.719 485.795 454.277C483.357 461.915 481.918 480.354 495.671 493.011C509.423 505.668 525.621 507.741 532.002 507.195H544.315Z" },
+          { type: "path", d: "M649.041 520.828H574.36H529.312C540.577 533.972 568.238 556.645 585.857 562.357C608.621 569.737 634.388 567.967 649.041 567.764V520.828Z" }
+        ]
+      },
+      {
+        id: "stage",
+        labels: { en: "Stage", es: "Escenario" },
+        legendLines: { en: 1, es: 1 },
+        mapLabel: { en: "Stage", es: "Escenario" },
+        intro: {
+          en: "Gather here for talks, readings, launches, and live cultural moments.",
+          es: "Reúnete aquí para charlas, lecturas, lanzamientos y momentos culturales en vivo."
+        },
+        body: {
+          en: [
+            "The stage is where the pavilion becomes performative and public. Talks, readings, conversations, and launches bring audiences and creators into one shared space.",
+            "It acts as a cultural anchor for the pavilion throughout the fair."
+          ],
+          es: [
+            "El escenario es donde el pabellón se vuelve performativo y público. Charlas, lecturas, conversaciones y lanzamientos reúnen a audiencias y creadores en un mismo espacio.",
+            "Funciona como un ancla cultural para el pabellón durante toda la feria."
+          ]
+        },
+        icon: `${ICON_ROOT}/Large Stage.svg`,
+        legendType: "image",
+        accent: "#FAA819",
+        selectedFill: "#F7C695",
+        selectedText: "#111111",
+        routeColor: "#FAA819",
+        modalTone: "#FAA819",
+        modalText: "#111111",
+        heroTone: "#8F372C",
+        route: [[901.55, 633.2], [880, 615], [848, 602], [820, 588], [792, 570], [760, 544], [728, 510], [698, 454], [700, 360], [750, 296]],
+        shapes: [
+          { type: "path", d: "M663.129 325.438V106.576H869.159V314.393C869.159 314.393 811.427 346.437 755.102 346.437C706.357 346.437 663.129 325.438 663.129 325.438Z" }
+        ]
+      },
+      {
+        id: "help",
+        labels: { en: "Help", es: "Ayuda" },
+        legendLines: { en: 1, es: 1 },
+        mapLabel: { en: "", es: "" },
+        intro: {
+          en: "Pause here for support with routes, access, and general pavilion guidance.",
+          es: "Detente aquí para recibir apoyo con rutas, acceso y orientación general del pabellón."
+        },
+        body: {
+          en: [
+            "The help points guide visitors, answer questions, and make the wayfinding experience easier for first-time guests.",
+            "If you want to confirm a route or ask for assistance, this is the right place to pause."
+          ],
+          es: [
+            "Los puntos de ayuda orientan a los visitantes, responden preguntas y facilitan la experiencia de recorrido para quienes llegan por primera vez.",
+            "Si quieres confirmar una ruta o pedir asistencia, este es el lugar adecuado para detenerte."
+          ]
+        },
+        icon: null,
+        legendType: "help",
+        accent: "#68BBA5",
+        selectedFill: "#68BBA5",
+        selectedText: "#FFFFFF",
+        routeColor: "#68BBA5",
+        modalTone: "#68BBA5",
+        modalText: "#111111",
+        heroTone: "#204065",
+        route: [[901.55, 633.2], [864, 614], [826, 593], [790, 570], [744, 548], [702, 526], [650, 505]],
+        shapes: [
+          { type: "rect", x: 451.567, y: 313.457, width: 19.132, height: 123.908 },
+          { type: "rect", x: 545.723, y: 501.867, width: 16.0373, height: 132.84 }
+        ]
+      },
+      {
+        id: "restroom",
+        labels: { en: "Restroom", es: "Baño" },
+        legendLines: { en: 1, es: 1 },
+        mapLabel: { en: "Restroom", es: "Baño" },
+        intro: {
+          en: "Facilities are available at both restroom points along the route.",
+          es: "Los servicios están disponibles en ambos puntos señalados a lo largo del recorrido."
+        },
+        body: {
+          en: [
+            "Restroom access is positioned along the visitor route so it remains easy to find from multiple parts of the pavilion.",
+            "These stops are integrated into the wayfinding sequence to support longer visits comfortably."
+          ],
+          es: [
+            "Los baños están ubicados a lo largo del recorrido para que sea fácil encontrarlos desde distintas partes del pabellón.",
+            "Estas paradas están integradas en la secuencia de orientación para acompañar recorridos más largos con comodidad."
+          ]
+        },
+        icon: `${ICON_ROOT}/Restroom.svg`,
+        legendType: "image",
+        accent: "#ED1558",
+        selectedFill: "#ED1558",
+        selectedText: "#FFFFFF",
+        routeColor: "#ED1558",
+        modalTone: "#ED1558",
+        modalText: "#F5ECD4",
+        heroTone: "#8F372C",
+        route: [[901.55, 633.2], [870, 615], [834, 597], [801, 581], [760, 557], [713, 522], [665, 492], [616, 560]],
+        shapes: [
+          { type: "path", d: "M437.681 312.922H325.02C326.483 319.827 338.926 330.632 350.177 335.799C368.948 344.419 394.381 354.298 437.681 352.384V312.922Z" },
+          { type: "path", d: "M649.041 520.828H574.36H529.312C540.577 533.972 568.238 556.645 585.857 562.357C608.621 569.737 634.388 567.967 649.041 567.764V520.828Z" }
+        ]
+      },
+      {
+        id: "booksStore",
+        labels: { en: "Books Store", es: "Librería" },
+        legendLines: { en: 1, es: 1 },
+        mapLabel: { en: "Books Store", es: "Librería" },
+        intro: {
+          en: "Browse titles, discover authors, and find books ready to take home.",
+          es: "Explora títulos, descubre autores y encuentra libros listos para llevar."
+        },
+        body: {
+          en: [
+            "The bookstore is one of the liveliest destinations in the pavilion. It brings together curated selections, new releases, and titles that extend the experience beyond the fair.",
+            "It is both a retail point and a discovery space where visitors can connect their reading interests with India's literary energy."
+          ],
+          es: [
+            "La librería es uno de los destinos más vivos del pabellón. Reúne selecciones curadas, novedades y títulos que prolongan la experiencia más allá de la feria.",
+            "Es a la vez un punto de venta y un espacio de descubrimiento donde los visitantes conectan sus intereses de lectura con la energía literaria de la India."
+          ]
+        },
+        icon: `${ICON_ROOT}/Books Store.svg`,
+        legendType: "image",
+        accent: "#8F372C",
+        selectedFill: "#B3202A",
+        selectedText: "#FFFFFF",
+        routeColor: "#8F372C",
+        modalTone: "#B3202A",
+        modalText: "#F5ECD4",
+        heroTone: "#8F372C",
+        route: [[901.55, 633.2], [868, 615], [834, 596], [798, 578], [760, 553], [720, 516], [684, 450], [670, 375], [655, 302], [624, 240]],
+        shapes: [
+          { type: "path", d: "M650.187 252.567L650.187 106.579L354.125 106.123L354.125 252.567L650.187 252.567Z" }
+        ]
+      },
+      {
+        id: "restaurantCafe",
+        labels: { en: "Restaurant & Cafe", es: "Restaurante y Café" },
+        legendLines: { en: 2, es: 2 },
+        mapLabel: { en: "Restaurant", es: "Restaurante" },
+        intro: {
+          en: "Pause for refreshments and conversations in the hospitality zone.",
+          es: "Haz una pausa para disfrutar algo y conversar en la zona de hospitalidad."
+        },
+        body: {
+          en: [
+            "The restaurant and cafe area offers a slower rhythm within the pavilion. It invites visitors to rest, meet, and continue conversations sparked by books, art, and performance.",
+            "As a hospitality zone, it supports both formal programming breaks and informal moments of exchange."
+          ],
+          es: [
+            "La zona de restaurante y café ofrece un ritmo más pausado dentro del pabellón. Invita a descansar, reunirse y continuar conversaciones nacidas de los libros, el arte y la performance.",
+            "Como espacio de hospitalidad, acompaña tanto las pausas del programa como los encuentros informales entre visitantes."
+          ]
+        },
+        icon: `${ICON_ROOT}/Restaurant.svg`,
+        legendType: "image",
+        accent: "#68BBA5",
+        selectedFill: "#68BBA5",
+        selectedText: "#111111",
+        routeColor: "#68BBA5",
+        modalTone: "#68BBA5",
+        modalText: "#111111",
+        heroTone: "#204065",
+        route: [[901.55, 633.2], [868, 614], [833, 595], [796, 578], [756, 552], [716, 516], [684, 448], [666, 375], [650, 300], [595, 284]],
+        shapes: [
+          { type: "rect", x: 397.477, y: 266.457, width: 249.523, height: 33.5131 },
+          { type: "rect", x: 310.188, y: 266.123, width: 74, height: 34 }
+        ]
+      },
+      {
+        id: "collectiveBooks",
+        labels: { en: "Collective Exhibit of Books from India", es: "Exhibición Colectiva de Libros de la India" },
+        legendLines: { en: 2, es: 3 },
+        mapLabel: { en: "Collective Books", es: "Libros Colectivos" },
+        intro: {
+          en: "Find thematic curation and grouped book selections gathered in one place.",
+          es: "Encuentra curadurías temáticas y selecciones agrupadas de libros reunidas en un solo lugar."
+        },
+        body: {
+          en: [
+            "The collective exhibit of books from India brings together grouped selections and thematic clusters that speak to one another across genres and regions.",
+            "It offers a more associative way of browsing, where visitors move through ideas as much as through shelves."
+          ],
+          es: [
+            "La exhibición colectiva de libros de la India reúne selecciones agrupadas y conjuntos temáticos que dialogan entre géneros y regiones.",
+            "Ofrece una forma más asociativa de explorar, donde los visitantes recorren ideas tanto como estanterías."
+          ]
+        },
+        icon: `${ICON_ROOT}/Collective books.svg`,
+        legendType: "image",
+        accent: "#8F372C",
+        selectedFill: "#8F372C",
+        selectedText: "#FFFFFF",
+        routeColor: "#8F372C",
+        modalTone: "#8F372C",
+        modalText: "#F5ECD4",
+        heroTone: "#204065",
+        route: [[901.55, 633.2], [868, 614], [832, 596], [794, 578], [752, 560], [708, 541], [680, 505], [680, 434], [706, 392]],
+        shapes: [
+          { type: "path", d: "M662.961 487.86V340.119C662.961 340.119 687.531 349.304 707.235 354.351C730.401 360.284 743.614 361.07 764.803 360.284C785.993 359.499 796.902 356.72 817.797 350.565C837.436 344.78 869.162 329.555 869.162 329.555V487.86H662.961Z" }
+        ]
+      },
+      {
+        id: "exitLobby",
+        labels: { en: "Exit Lobby", es: "Lobby de Salida" },
+        legendLines: { en: 1, es: 2 },
+        mapLabel: { en: "Exit Point", es: "Punto de Salida" },
+        intro: {
+          en: "Use this point to conclude your route or reorient before leaving the pavilion.",
+          es: "Usa este punto para cerrar tu recorrido o reorientarte antes de salir del pabellón."
+        },
+        body: {
+          en: [
+            "The exit point marks the final threshold of the pavilion route and helps visitors close the circulation loop.",
+            "Because it is clearly placed on the map, it also works as a reference marker while planning a return path."
+          ],
+          es: [
+            "El punto de salida marca el último umbral del recorrido del pabellón y ayuda a cerrar el circuito de circulación.",
+            "Al estar claramente señalado en el mapa, también funciona como referencia para planificar un regreso."
+          ]
+        },
+        icon: `${ICON_ROOT}/Exit Point.svg`,
+        legendType: "image",
+        accent: "#7F572E",
+        selectedFill: "#7F572E",
+        selectedText: "#FFFFFF",
+        routeColor: "#7F572E",
+        modalTone: "#7F572E",
+        modalText: "#F5ECD4",
+        heroTone: "#204065",
+        route: [[901.55, 633.2], [870, 615], [835, 597], [799, 577], [762, 553], [724, 519], [686, 453], [668, 376], [656, 300], [621, 240], [540, 210], [420, 180], [325, 170]],
+        shapes: [
+          { type: "rect", x: 310.0185, y: 106.576, width: 30.1885, height: 146.444 }
+        ]
+      }
+    ];
+
+    const state = {
+      screen: "welcome",
+      lang: "en",
+      interacted: false,
+      selectedZoneId: null,
+      modalZoneId: null,
+      loaderTimer: null
+    };
+
+    const elements = {
+      artboard: document.getElementById("artboard"),
+      screens: Array.from(document.querySelectorAll(".screen")),
+      welcomeLine1: document.getElementById("welcomeLine1"),
+      welcomeLine2: document.getElementById("welcomeLine2"),
+      welcomeLine3: document.getElementById("welcomeLine3"),
+      tapToBegin: document.getElementById("tapToBegin"),
+      loaderVideo: document.getElementById("loaderVideo"),
+      loaderTitle: document.getElementById("loaderTitle"),
+      loaderBody: document.getElementById("loaderBody"),
+      exploreHeading: document.getElementById("exploreHeading"),
+      exploreParagraph1: document.getElementById("exploreParagraph1"),
+      exploreParagraph2: document.getElementById("exploreParagraph2"),
+      openMap: document.getElementById("openMap"),
+      promptLabel: document.getElementById("promptLabel"),
+      interactionPrompt: document.getElementById("interactionPrompt"),
+      mapScreen: document.getElementById("mapScreen"),
+      mapSvg: document.getElementById("mapSvg"),
+      routeLayer: document.getElementById("routeLayer"),
+      legendGrid: document.getElementById("legendGrid"),
+      infoStrip: document.getElementById("infoStrip"),
+      modalOverlay: document.getElementById("modalOverlay"),
+      youAreHere: document.getElementById("youAreHere"),
+      langSwitches: Array.from(document.querySelectorAll("[data-lang-switch]")),
+      homeButtons: Array.from(document.querySelectorAll("[data-home-button]"))
+    };
+
+    function zoneById(id) {
+      return ZONES.find((zone) => zone.id === id) || null;
+    }
+
+    function hexToRgba(hex, alpha) {
+      const clean = hex.replace("#", "");
+      const value = clean.length === 3
+        ? clean.split("").map((char) => char + char).join("")
+        : clean;
+      const number = parseInt(value, 16);
+      const r = (number >> 16) & 255;
+      const g = (number >> 8) & 255;
+      const b = number & 255;
+      return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+    }
+
+    function getLabelText(zone) {
+      return zone.labels[state.lang];
+    }
+
+    function getMapLabelText(zone) {
+      return zone.mapLabel[state.lang];
+    }
+
+    function buildLangSwitch(container) {
+      container.innerHTML = "";
+      LANGS.forEach((lang) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = lang === state.lang ? "active" : "";
+        button.textContent = lang === "en" ? COPY[state.lang].ui.english : COPY[state.lang].ui.spanish;
+        button.addEventListener("click", () => {
+          state.lang = lang;
+          render();
+        });
+        container.appendChild(button);
+      });
+    }
+
+    function fitArtboard() {
+      const scale = Math.min(1, window.innerWidth / 1920, window.innerHeight / 1080);
+      elements.artboard.style.transform = `scale(${scale})`;
+    }
+
+    function setScreen(screen) {
+      state.screen = screen;
+      document.body.dataset.screen = screen === "loader" ? "loader" : screen;
+      elements.screens.forEach((screenNode) => {
+        screenNode.classList.toggle("active", screenNode.dataset.screen === screen);
+      });
+      if (screen !== "map") {
+        state.interacted = false;
+        state.selectedZoneId = null;
+        state.modalZoneId = null;
+      }
+      render();
+    }
+
+    function startLoader() {
+      clearTimeout(state.loaderTimer);
+      setScreen("loader");
+      elements.loaderVideo.currentTime = 0;
+      elements.loaderVideo.playbackRate = 3;
+      const playPromise = elements.loaderVideo.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(() => {});
+      }
+      const goNext = () => {
+        if (state.screen === "loader") {
+          setScreen("explore");
+        }
+      };
+      state.loaderTimer = setTimeout(goNext, 5200);
+      elements.loaderVideo.onended = goNext;
+    }
+
+    function resetToHome() {
+      clearTimeout(state.loaderTimer);
+      elements.loaderVideo.pause();
+      elements.loaderVideo.currentTime = 0;
+      setScreen("welcome");
+    }
+
+    function ensureInteractive() {
+      if (!state.interacted) {
+        state.interacted = true;
+        render();
+      }
+    }
+
+    function selectZone(zoneId) {
+      state.interacted = true;
+      state.selectedZoneId = zoneId;
+      state.modalZoneId = null;
+      render();
+    }
+
+    function clearSelection() {
+      state.selectedZoneId = null;
+      state.modalZoneId = null;
+      render();
+    }
+
+    function openZoneModal(zoneId) {
+      state.modalZoneId = zoneId;
+      render();
+    }
+
+    function closeZoneModal() {
+      state.modalZoneId = null;
+      render();
+    }
+
+    function getZoneFill(zone) {
+      return state.selectedZoneId === zone.id ? zone.selectedFill : "#D9D9D9";
+    }
+
+    function getZoneTextFill(zone) {
+      return state.selectedZoneId === zone.id ? zone.selectedText : "#111111";
+    }
+
+    function renderZoneIcon(zone, className = "legend-icon") {
+      if (zone.legendType === "help") {
+        return helpIconMarkup(className === "legend-icon" ? "legend-help-svg" : className);
+      }
+      return `<img class="${className}" src="${zone.icon}" alt="${getLabelText(zone)}">`;
+    }
+
+    function legendIsTall(zone) {
+      return (zone.legendLines[state.lang] || 1) > 1;
+    }
+
+    function compactTitle(zone) {
+      return ["restaurantCafe", "collectiveBooks", "officeZone"].includes(zone.id);
+    }
+
+    function renderLegend() {
+      elements.legendGrid.innerHTML = ZONES.map((zone) => {
+        const selected = zone.id === state.selectedZoneId;
+        return `
+          <div
+            class="legend-item${selected ? " selected" : ""}${legendIsTall(zone) ? " tall" : ""}"
+            data-zone-trigger="${zone.id}"
+            style="--legend-highlight:${hexToRgba(zone.accent, 0.42)};--legend-label:${zone.selectedText};"
+          >
+            <div class="legend-icon-wrap">
+              ${renderZoneIcon(zone)}
+            </div>
+            <div class="legend-label">${getLabelText(zone)}</div>
+          </div>
+        `;
+      }).join("");
+
+      elements.legendGrid.querySelectorAll("[data-zone-trigger]").forEach((item) => {
+        item.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectZone(item.dataset.zoneTrigger);
+        });
+      });
+    }
+
+    function renderMap() {
+      const entry = zoneById("entryLobby");
+      const exhibition = zoneById("exhibition");
+      const office = zoneById("officeZone");
+      const publisher = zoneById("publisherZone");
+      const kids = zoneById("kidsZone");
+      const stage = zoneById("stage");
+      const help = zoneById("help");
+      const restroom = zoneById("restroom");
+      const books = zoneById("booksStore");
+      const restaurant = zoneById("restaurantCafe");
+      const collective = zoneById("collectiveBooks");
+      const exit = zoneById("exitLobby");
+
+      const zoneShapes = ZONES.flatMap((zone) =>
+        zone.shapes.map((shape) => {
+          const attrs = `class="map-zone" data-zone="${zone.id}" fill="${getZoneFill(zone)}"`;
+          if (shape.type === "path") {
+            return `<path ${attrs} d="${shape.d}"></path>`;
+          }
+          return `<rect ${attrs} x="${shape.x}" y="${shape.y}" width="${shape.width}" height="${shape.height}" rx="0"></rect>`;
+        })
+      ).join("");
+
+      elements.mapSvg.innerHTML = `
+        <path class="map-floor" d="M271.5 309.784V73L956.72 73V745.792H693.413L271.5 309.784Z"></path>
+        ${zoneShapes}
+        <rect class="map-fixture" x="451.567" y="313.457" width="19.132" height="123.908"></rect>
+        <rect class="map-fixture" x="545.723" y="501.867" width="16.0373" height="132.84"></rect>
+        <text class="map-label" x="315.982" y="212.899" transform="rotate(90 315.982 212.899)" fill="${getZoneTextFill(exit)}">${state.lang === "es" ? "Punto de Salida" : "Exit Point"}</text>
+        <text class="map-label" x="332.594" y="287.776" fill="${getZoneTextFill(restaurant)}">${state.lang === "es" ? "Café" : "Cafe"}</text>
+        <text class="map-label" x="488.568" y="288.223" fill="${getZoneTextFill(restaurant)}">${state.lang === "es" ? "Restaurante" : "Restaurant"}</text>
+        <text class="map-label" x="368.809" y="333.099" fill="${getZoneTextFill(restroom)}">${state.lang === "es" ? "Baño" : "Restroom"}</text>
+        <text class="map-label" x="514.244" y="378.902" fill="${getZoneTextFill(publisher)}">${state.lang === "es" ? "Zona Editorial" : "Publisher Zone"}</text>
+        <text class="map-label" x="510.051" y="484.026" fill="${getZoneTextFill(kids)}">${state.lang === "es" ? "Zona Infantil" : "Kids Zone"}</text>
+        <text class="map-label" x="578.15" y="548.589" fill="${getZoneTextFill(restroom)}">${state.lang === "es" ? "Baño" : "Restroom"}</text>
+        <text class="map-label" x="748.505" y="592.867" fill="${getZoneTextFill(exhibition)}">${state.lang === "es" ? "Exhibición" : "Exhibition"}</text>
+        <text class="map-label" x="713.557" y="428.136" fill="${getZoneTextFill(collective)}">${state.lang === "es" ? "Libros Colectivos" : "Collective Books"}</text>
+        <text class="map-label" x="748.547" y="224" fill="${getZoneTextFill(stage)}">${state.lang === "es" ? "Escenario" : "Stage"}</text>
+        <text class="map-label" x="479.937" y="184.298" fill="${getZoneTextFill(books)}">${state.lang === "es" ? "Librería" : "Books Store"}</text>
+        <text class="map-label" x="896.32" y="403.457" transform="rotate(90 896.32 403.457)" fill="${getZoneTextFill(office)}">${state.lang === "es" ? "Zona de Oficina" : "Office Zone"}</text>
+        <text class="map-label" x="827" y="692" fill="${getZoneTextFill(entry)}">${state.lang === "es" ? "Lobby de Entrada" : "Entry Lobby"}</text>
+      `;
+
+      elements.mapSvg.querySelectorAll("[data-zone]").forEach((shape) => {
+        shape.addEventListener("click", (event) => {
+          event.stopPropagation();
+          selectZone(shape.dataset.zone);
+        });
+      });
+    }
+
+    function buildFootsteps(points, color) {
+      if (!points || points.length < 2) {
+        return [];
+      }
+      const steps = [];
+      let carry = 0;
+      for (let index = 0; index < points.length - 1; index += 1) {
+        const [x1, y1] = points[index];
+        const [x2, y2] = points[index + 1];
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const length = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+        const spacing = 33;
+        let distance = carry === 0 ? 10 : carry;
+        while (distance < length) {
+          const t = distance / length;
+          const baseX = x1 + dx * t;
+          const baseY = y1 + dy * t;
+          const offset = steps.length % 2 === 0 ? 5 : -5;
+          const normalAngle = Math.atan2(dy, dx) + Math.PI / 2;
+          steps.push({
+            x: baseX + Math.cos(normalAngle) * offset,
+            y: baseY + Math.sin(normalAngle) * offset,
+            angle,
+            alt: steps.length % 2 === 1,
+            scale: [1, 0.95, 1.02, 0.92][steps.length % 4],
+            color
+          });
+          distance += spacing;
+        }
+        carry = distance - length;
+      }
+      return steps;
+    }
+
+    function renderRoute() {
+      const zone = zoneById(state.selectedZoneId);
+      if (!zone || !state.interacted) {
+        elements.routeLayer.innerHTML = "";
+        return;
+      }
+      const steps = buildFootsteps(zone.route, zone.routeColor);
+      elements.routeLayer.innerHTML = steps.map((step, index) => `
+        <div
+          class="footstep${step.alt ? " alt" : ""}"
+          style="
+            left:${step.x}px;
+            top:${step.y}px;
+            --step-color:${step.color};
+            animation-delay:${Math.min(index * 0.012, 0.18)}s;
+            transform:translate(-50%, -50%) rotate(${step.angle}deg) scale(${step.scale});
+          "
+        >
+          <span class="sole"></span>
+          <span class="toe"></span>
+        </div>
+      `).join("");
+    }
+
+    function renderInfoStrip() {
+      const zone = zoneById(state.selectedZoneId);
+      const visible = Boolean(zone && state.interacted && !state.modalZoneId);
+      elements.infoStrip.classList.toggle("visible", visible);
+      if (!visible) {
+        elements.infoStrip.innerHTML = "";
+        return;
+      }
+
+      elements.infoStrip.style.borderColor = zone.accent;
+      elements.infoStrip.style.background = hexToRgba(zone.accent, 0.1);
+
+      elements.infoStrip.innerHTML = `
+        <button class="strip-close" type="button" aria-label="Close">&times;</button>
+        <div class="strip-main">
+          <div class="strip-icon">
+            ${renderZoneIcon(zone, zone.legendType === "help" ? "legend-help-svg" : "legend-icon")}
+          </div>
+          <div class="strip-copy">
+            <h3 class="${compactTitle(zone) ? "compact" : ""}" style="color:${zone.accent}">${getLabelText(zone)}</h3>
+            <p>${zone.intro[state.lang]}</p>
+          </div>
+        </div>
+        <button class="know-more" type="button" style="background:${zone.accent}">${COPY[state.lang].ui.knowMore}</button>
+      `;
+
+      elements.infoStrip.querySelector(".strip-close").addEventListener("click", (event) => {
+        event.stopPropagation();
+        clearSelection();
+      });
+      elements.infoStrip.querySelector(".know-more").addEventListener("click", (event) => {
+        event.stopPropagation();
+        openZoneModal(zone.id);
+      });
+    }
+
+    function renderModal() {
+      const zone = zoneById(state.modalZoneId);
+      const visible = Boolean(zone);
+      elements.modalOverlay.classList.toggle("visible", visible);
+      elements.mapScreen.classList.toggle("modal-open", visible);
+      if (!visible) {
+        elements.modalOverlay.innerHTML = "";
+        elements.modalOverlay.onclick = null;
+        return;
+      }
+
+      const bodyText = zone.body[state.lang].map((paragraph) => `<p>${paragraph}</p>`).join("");
+      elements.modalOverlay.innerHTML = `
+        <div class="zone-modal">
+          <div class="modal-header">
+            <div class="modal-icon">${renderZoneIcon(zone, zone.legendType === "help" ? "legend-help-svg" : "legend-icon")}</div>
+            <h2 class="modal-title ${compactTitle(zone) ? "compact" : ""}" style="color:${zone.accent}">${getLabelText(zone)}</h2>
+            <button class="modal-close" type="button" aria-label="Close">&times;</button>
+          </div>
+          <div class="modal-body">
+            <div class="modal-hero" style="--hero-color:${zone.heroTone}">
+              <img class="hero-art" src="${MODAL_HERO_SOURCE}" alt="">
+              <div class="hero-icon-badge">
+                ${renderZoneIcon(zone, zone.legendType === "help" ? "legend-help-svg" : "legend-icon")}
+              </div>
+            </div>
+            <div class="modal-text" style="background:${zone.modalTone};color:${zone.modalText}">
+              ${bodyText}
+            </div>
+          </div>
+        </div>
+      `;
+
+      elements.modalOverlay.querySelector(".modal-close").addEventListener("click", closeZoneModal);
+      elements.modalOverlay.onclick = (event) => {
+        if (event.target === elements.modalOverlay) {
+          closeZoneModal();
+        }
+      };
+    }
+
+    function renderCopy() {
+      const ui = COPY[state.lang].ui;
+      elements.welcomeLine1.textContent = ui.welcome;
+      elements.welcomeLine2.textContent = ui.to;
+      elements.welcomeLine3.textContent = ui.indiaPavilion;
+      elements.tapToBegin.textContent = ui.tapToBegin;
+      elements.loaderTitle.textContent = ui.loadingTitle;
+      elements.loaderBody.textContent = ui.loadingBody;
+      elements.exploreHeading.textContent = ui.exploreHeading;
+      elements.exploreParagraph1.textContent = ui.exploreParagraph1;
+      elements.exploreParagraph2.textContent = ui.exploreParagraph2;
+      elements.openMap.textContent = ui.navigationMap;
+      elements.promptLabel.textContent = ui.tapPrompt;
+      elements.youAreHere.innerHTML = ui.youAreHere.replace("\n", "<br>");
+      elements.langSwitches.forEach(buildLangSwitch);
+    }
+
+    function renderMapState() {
+      renderLegend();
+      renderMap();
+      renderRoute();
+      renderInfoStrip();
+      renderModal();
+      elements.interactionPrompt.classList.toggle("hidden", state.interacted);
+    }
+
+    function render() {
+      renderCopy();
+      if (state.screen === "map") {
+        renderMapState();
+      }
+    }
+
+    elements.tapToBegin.addEventListener("click", startLoader);
+    elements.openMap.addEventListener("click", () => {
+      setScreen("map");
+    });
+
+    elements.interactionPrompt.addEventListener("click", (event) => {
+      event.stopPropagation();
+      ensureInteractive();
+    });
+
+    elements.mapScreen.addEventListener("click", () => {
+      if (!state.interacted) {
+        ensureInteractive();
+      }
+    });
+
+    elements.homeButtons.forEach((button) => {
+      button.addEventListener("click", resetToHome);
+    });
+
+    window.addEventListener("resize", fitArtboard);
+
+    fitArtboard();
+    render();
+  </script>
+</body>
+</html>
